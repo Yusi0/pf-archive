@@ -103,7 +103,9 @@ async function readStaticPosts() {
   // preview server answers unknown paths with index.html, so probing /api/posts would break).
   let res = import.meta.env.DEV ? await fetch(`${base}/api/posts`) : null;
   if (!res || !res.ok) {
-    res = await fetch(`${base}/api/posts.json`);
+    // GitHub Pages lets browsers keep this file for 10 minutes, so a just-published post would be
+    // "not found" for them. Always ask the server (an unchanged list is a cheap 304).
+    res = await fetch(`${base}/api/posts.json`, { cache: 'no-cache' });
   }
   if (!res.ok) throw new Error('글 목록을 불러오지 못했습니다.');
 
