@@ -20,6 +20,8 @@ export default function PostDetailPage() {
   const [olderPost, setOlderPost] = useState(null);
   const [newerPost, setNewerPost] = useState(null);
   const [error, setError] = useState(null);
+  // The list has to arrive before a missing post can be told apart from one still loading.
+  const [listLoaded, setListLoaded] = useState(false);
   const views = usePostViews(post ? (post.slug || post.filename) : null);
   // Re-check when a sign-in / sign-out finishes, so the Edit link appears without a reload.
   const [editable, setEditable] = useState(canShowEditLink);
@@ -43,6 +45,7 @@ export default function PostDetailPage() {
     // Shows the post from a list of posts; runs again when the owner's fresher list arrives.
     function apply(loaded) {
       if (cancelled) return;
+      setListLoaded(true);
       let postIndex = loaded.findIndex(p => p.slug === slug || p.id === slug || p.filename === slug);
 
       // Backwards-compatibility fallback for older URL slugs
@@ -82,7 +85,7 @@ export default function PostDetailPage() {
   if (!post) {
     return (
       <div className="container post-missing">
-        <h2>{error ? '글을 불러오지 못했습니다.' : 'Document not found.'}</h2>
+        <h2>{error ? '글을 불러오지 못했습니다.' : listLoaded ? 'Document not found.' : '불러오는 중…'}</h2>
         {error && <p>{error}</p>}
         <Link to="/" className="post-missing-link">← 목록으로</Link>
       </div>
